@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no"/>
+<title>Puantaj & Maaş</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{height:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,sans-serif;
+  min-height:100%;color:#f0f4ff;
+  background:#080c18 linear-gradient(160deg,#0e1529,#080c18 50%,#0a0f1e);
+  -webkit-tap-highlight-color:transparent;overflow-x:hidden;
+}
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.12);border-radius:8px}
+.wrap{max-width:480px;margin:0 auto;padding:14px 14px 80px}
+
+/* HEADER */
+.hdr{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;margin-bottom:16px;border-radius:22px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.hdr h1{font-size:17px;font-weight:700;background:linear-gradient(135deg,#e8edff,#8ea4ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.ibtn{width:40px;height:40px;border-radius:50%;border:none;background:rgba(255,255,255,.06);color:#8ea4ff;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.15s}
+.ibtn:active{transform:scale(.88);background:rgba(255,255,255,.12)}
+
+/* GLASS */
+.glass{background:rgba(255,255,255,.04);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.07);border-radius:22px;box-shadow:0 8px 40px rgba(0,0,0,.3)}
+
+/* MONTH NAV */
+.mnav{display:flex;align-items:center;justify-content:space-between;padding:14px 10px 6px}
+.mnav .lbl{font-size:19px;font-weight:700;min-width:160px;text-align:center;color:#dce3ff}
+.mnav button{width:44px;height:44px;border-radius:50%;border:none;background:rgba(255,255,255,.06);color:#b0c0ff;font-size:24px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.15s}
+.mnav button:active{transform:scale(.88);background:rgba(255,255,255,.14)}
+
+/* CALENDAR */
+.cw{overflow:hidden;position:relative}
+.cs{display:flex;transition:transform .35s cubic-bezier(.22,1,.36,1)}
+.cp{min-width:100%;padding:4px 12px 14px}
+.dn{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:6px}
+.dn span{font-size:11px;font-weight:600;color:rgba(255,255,255,.3);text-align:center;padding:5px 0;letter-spacing:.4px}
+.dn .weekend{color:rgba(255,120,120,.35)}
+.dg{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.dc{aspect-ratio:1/1;border-radius:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;position:relative;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.04);color:rgba(255,255,255,.55);font-size:14px;font-weight:500;transition:transform .12s;user-select:none}
+.dc:active{transform:scale(.86)}
+.dc.empty{pointer-events:none;background:transparent;border-color:transparent}
+.dc.today{border-color:rgba(140,170,255,.3);background:rgba(140,170,255,.06)}
+.dc.weekend-cell{color:rgba(255,255,255,.35)}
+.dc .dot{width:5px;height:5px;border-radius:50%;position:absolute;bottom:3px;left:50%;transform:translateX(-50%)}
+.dc .ot-badge{position:absolute;top:2px;right:3px;font-size:8px;font-weight:700;color:rgba(255,180,60,.85);line-height:1}
+.dc.s-normal{background:rgba(52,199,89,.14);border-color:rgba(52,199,89,.18);color:#b0f0b8}
+.dc.s-normal .dot{background:#34c759}
+.dc.s-overtime{background:rgba(255,149,0,.14);border-color:rgba(255,149,0,.18);color:#ffd8a0}
+.dc.s-overtime .dot{background:#ff9500}
+.dc.s-absent{background:rgba(255,69,58,.12);border-color:rgba(255,69,58,.14);color:#ffb0a8}
+.dc.s-absent .dot{background:#ff453a}
+.dc.s-holiday_off{background:rgba(90,200,250,.10);border-color:rgba(90,200,250,.12);color:#a0e0ff}
+.dc.s-holiday_off .dot{background:#5ac8fa}
+.dc.s-holiday_work{background:rgba(175,130,255,.14);border-color:rgba(175,130,255,.18);color:#d4b8ff}
+.dc.s-holiday_work .dot{background:#af82ff}
+
+/* LEGEND */
+.legend{display:flex;flex-wrap:wrap;gap:8px 12px;justify-content:center;padding:10px 4px 2px}
+.legend i{display:flex;align-items:center;gap:4px;font-size:10.5px;color:rgba(255,255,255,.4);font-style:normal}
+.legend i::before{content:'';width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.legend .ln::before{background:#34c759}
+.legend .lo::before{background:#ff9500}
+.legend .la::before{background:#ff453a}
+.legend .lho::before{background:#5ac8fa}
+.legend .lhw::before{background:#af82ff}
+
+/* STATS */
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:16px 0 10px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.sc{padding:14px 10px;border-radius:16px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.05);transition:.3s}
+.sc .si{font-size:18px;margin-bottom:2px}
+.sc .sv{font-size:20px;font-weight:800;color:#f0f4ff;line-height:1.2}
+.sc .sl{font-size:10.5px;color:rgba(255,255,255,.32);margin-top:2px;letter-spacing:.15px}
+.sc .sd{font-size:10.5px;color:rgba(255,255,255,.22);margin-top:3px;line-height:1.4}
+.sc.ctr{text-align:center}
+.prim-on{border-color:rgba(52,199,89,.2)!important;animation:ga 2s infinite}
+.prim-on .sv{color:#34c759!important;text-shadow:0 0 16px rgba(52,199,89,.25)}
+.prim-off{border-color:rgba(255,69,58,.15)!important;animation:gr 2s infinite}
+.prim-off .sv{color:#ff453a!important;text-shadow:0 0 16px rgba(255,69,58,.2)}
+@keyframes ga{0%,100%{box-shadow:0 0 6px rgba(52,199,89,.08)}50%{box-shadow:0 0 22px rgba(52,199,89,.18)}}
+@keyframes gr{0%,100%{box-shadow:0 0 6px rgba(255,69,58,.06)}50%{box-shadow:0 0 22px rgba(255,69,58,.15)}}
+
+/* SALARY */
+.sal{padding:22px 20px 18px;margin-bottom:14px;border-radius:24px;text-align:center;background:linear-gradient(135deg,rgba(140,170,255,.07),rgba(255,255,255,.015));border:1px solid rgba(140,170,255,.1)}
+.sal .lab{font-size:12px;color:rgba(255,255,255,.35);letter-spacing:.6px;text-transform:uppercase}
+.sal .amt{font-size:44px;font-weight:800;line-height:1.15;margin:4px 0 0;background:linear-gradient(135deg,#f0f4ff,#8ea4ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.sal .cur{font-size:20px;font-weight:600;-webkit-text-fill-color:rgba(255,255,255,.25)}
+.sal .det{font-size:12px;color:rgba(255,255,255,.28);margin-top:8px;line-height:1.5}
+
+/* BREAKDOWN */
+.brk{margin-bottom:14px;border-radius:18px;padding:16px;background:rgba(255,255,255,.025);border:1px solid rgba(255,255,255,.05)}
+.brk h3{font-size:13px;font-weight:600;color:rgba(255,255,255,.45);margin-bottom:12px;letter-spacing:.3px}
+.br{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.035)}
+.br:last-child{border-bottom:none}
+.br .bl{font-size:13px;color:rgba(255,255,255,.5);display:flex;align-items:center;gap:6px}
+.br .bl small{font-size:11px;color:rgba(255,255,255,.25)}
+.br .bv{font-size:14px;font-weight:600;color:#dce3ff}
+.br.tot{border-top:1px solid rgba(255,255,255,.08);padding-top:10px;margin-top:4px}
+.br.tot .bl{font-weight:700;color:#dce3ff}
+.br.tot .bv{font-size:16px;font-weight:800;color:#f0f4ff}
+.bv.green{color:#34c759}
+.bv.red{color:#ff453a}
+
+/* COPY */
+.cpb{width:100%;padding:16px;border:none;border-radius:16px;background:rgba(140,170,255,.08);border:1px solid rgba(140,170,255,.12);color:#b0c0ff;font-size:15px;font-weight:600;cursor:pointer;transition:.2s;display:flex;align-items:center;justify-content:center;gap:10px}
+.cpb:active{transform:scale(.97);background:rgba(140,170,255,.15)}
+.cpb.ok{background:rgba(52,199,89,.12);border-color:rgba(52,199,89,.18);color:#34c759}
+
+/* OVERLAY */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.55);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;z-index:1000;opacity:0;pointer-events:none;transition:opacity .25s;padding:16px}
+.ov.open{opacity:1;pointer-events:all}
+.mb{background:rgba(16,22,44,.94);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);border:1px solid rgba(255,255,255,.08);border-radius:26px;padding:26px 22px 22px;width:100%;max-width:380px;transform:scale(.7);transition:transform .35s cubic-bezier(.22,1,.36,1);box-shadow:0 20px 80px rgba(0,0,0,.55);max-height:90vh;overflow-y:auto}
+.ov.open .mb{transform:scale(1)}
+.mb .mt{font-size:20px;font-weight:700;color:#f0f4ff;margin-bottom:2px}
+.mb .ms{font-size:14px;color:rgba(255,255,255,.35);margin-bottom:18px}
+
+/* MODAL OPTIONS */
+.mopts{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.mopt{padding:13px 14px;border-radius:14px;background:rgba(255,255,255,.035);border:2px solid transparent;color:rgba(255,255,255,.7);font-size:14px;font-weight:500;cursor:pointer;transition:.15s;display:flex;align-items:center;gap:11px;position:relative}
+.mopt:active{transform:scale(.96)}
+.mopt .oi{font-size:20px;flex-shrink:0}
+.mopt .olbl{flex:1}
+.mopt .olbl .otitle{display:block;font-size:13.5px;font-weight:600}
+.mopt .olbl .osub{display:block;font-size:10.5px;color:rgba(255,255,255,.3);margin-top:2px}
+.mopt .otag{font-size:11.5px;font-weight:700;color:rgba(255,255,255,.25);flex-shrink:0;text-align:right;min-width:46px}
+.mopt.sel-normal{background:rgba(52,199,89,.12);border-color:rgba(52,199,89,.35);color:#c0f0c8}
+.mopt.sel-normal .osub{color:rgba(52,199,89,.5)}
+.mopt.sel-overtime{background:rgba(255,149,0,.12);border-color:rgba(255,149,0,.35);color:#ffe0b0}
+.mopt.sel-overtime .osub{color:rgba(255,149,0,.5)}
+.mopt.sel-absent{background:rgba(255,69,58,.1);border-color:rgba(255,69,58,.3);color:#ffb0a8}
+.mopt.sel-absent .osub{color:rgba(255,69,58,.5)}
+.mopt.sel-holiday_off{background:rgba(90,200,250,.1);border-color:rgba(90,200,250,.3);color:#a8e4ff}
+.mopt.sel-holiday_off .osub{color:rgba(90,200,250,.5)}
+.mopt.sel-holiday_work{background:rgba(175,130,255,.12);border-color:rgba(175,130,255,.35);color:#d4b8ff}
+.mopt.sel-holiday_work .osub{color:rgba(175,130,255,.5)}
+
+/* HOUR PICKER */
+.hr-picker{margin-top:10px;padding:14px;border-radius:14px;background:rgba(255,149,0,.06);border:1px solid rgba(255,149,0,.12);display:none}
+.hr-picker.show{display:block}
+.hr-picker .hr-label{font-size:12px;color:rgba(255,255,255,.4);margin-bottom:10px;font-weight:600;letter-spacing:.3px}
+.hr-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.hr-chip{padding:10px 4px;border-radius:12px;text-align:center;background:rgba(255,255,255,.04);border:2px solid rgba(255,255,255,.06);color:rgba(255,255,255,.55);font-size:14px;font-weight:600;cursor:pointer;transition:.15s;user-select:none}
+.hr-chip:active{transform:scale(.9)}
+.hr-chip.active{background:rgba(255,149,0,.15);border-color:rgba(255,149,0,.4);color:#ffc870}
+.hr-chip .chip-sub{display:block;font-size:10px;font-weight:400;color:rgba(255,255,255,.25);margin-top:2px}
+.hr-chip.active .chip-sub{color:rgba(255,200,112,.5)}
+
+.mact{display:flex;gap:10px;margin-top:10px}
+.mact button{flex:1;padding:14px;border:none;border-radius:14px;font-size:14px;font-weight:600;cursor:pointer;transition:.15s}
+.mact button:active{transform:scale(.94)}
+.mact .bcl{background:rgba(255,69,58,.08);color:#ff6b6b;border:1px solid rgba(255,69,58,.1)}
+.mact .bcs{background:rgba(255,255,255,.05);color:rgba(255,255,255,.5);border:1px solid rgba(255,255,255,.05)}
+
+/* SETTINGS */
+.fg{margin-bottom:14px}
+.fg label{display:block;font-size:12px;color:rgba(255,255,255,.4);margin-bottom:5px;letter-spacing:.2px}
+.fg input{width:100%;padding:13px 14px;border-radius:13px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);color:#f0f4ff;font-size:16px;outline:none;transition:.2s}
+.fg input:focus{border-color:rgba(140,170,255,.3);background:rgba(255,255,255,.07)}
+.fg input::placeholder{color:rgba(255,255,255,.18)}
+.fg .fh{font-size:11px;color:rgba(255,255,255,.2);margin-top:4px}
+.bsv{width:100%;padding:15px;border:none;border-radius:14px;background:linear-gradient(135deg,rgba(140,170,255,.18),rgba(140,170,255,.08));border:1px solid rgba(140,170,255,.12);color:#c0d0ff;font-size:15px;font-weight:600;cursor:pointer;transition:.15s;margin-top:4px}
+.bsv:active{transform:scale(.96)}
+
+/* TOAST */
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(70px);padding:13px 22px;border-radius:14px;background:rgba(16,22,44,.92);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.06);color:#f0f4ff;font-size:14px;font-weight:500;box-shadow:0 8px 40px rgba(0,0,0,.5);opacity:0;transition:all .35s cubic-bezier(.22,1,.36,1);z-index:2000;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@media(max-width:380px){
+  .wrap{padding:10px 8px 70px}
+  .hdr{padding:10px 14px;margin-bottom:12px}
+  .hdr h1{font-size:15px}
+  .mnav .lbl{font-size:16px;min-width:120px}
+  .dc{border-radius:11px;font-size:13px}
+  .sc .sv{font-size:17px}
+  .sal .amt{font-size:36px}
+  .mb{padding:22px 16px 18px}
+  .hr-grid{gap:6px}
+  .hr-chip{padding:8px 2px;font-size:13px}
+  .mopt{padding:11px 12px}
+  .mopt .olbl .otitle{font-size:13px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hdr">
+    <h1>📋 Puantaj & Maaş</h1>
+    <button class="ibtn" id="openSet">⚙️</button>
+  </header>
+
+  <div class="glass" style="padding:4px 0 4px;margin-bottom:4px">
+    <div class="mnav">
+      <button id="prevM">‹</button>
+      <span class="lbl" id="mLbl"></span>
+      <button id="nextM">›</button>
+    </div>
+    <div class="cw" id="cw">
+      <div class="cs" id="cs"></div>
+    </div>
+    <div class="legend">
+      <i class="ln">Normal</i>
+      <i class="lo">Mesai</i>
+      <i class="la">İzinli</i>
+      <i class="lho">Tatil</i>
+      <i class="lhw">Tatil+Çalıştı</i>
+    </div>
+  </div>
+
+  <div class="row3">
+    <div class="sc ctr"><div class="si">📅</div><div class="sv" id="xWork">0</div><div class="sl">Çalışılan Gün</div></div>
+    <div class="sc ctr"><div class="si">⏰</div><div class="sv" id="xOT">0</div><div class="sl">Mesai Günü</div></div>
+    <div class="sc ctr" id="xPC"><div class="si">🏆</div><div class="sv" id="xPrim">—</div><div class="sl">Devamlılık Primi</div></div>
+  </div>
+
+  <div class="row2">
+    <div class="sc">
+      <div class="si">🕐</div>
+      <div class="sv" id="xTH">0 sa</div>
+      <div class="sl">Toplam Saat</div>
+      <div class="sd" id="xTHd"></div>
+    </div>
+    <div class="sc">
+      <div class="si">💰</div>
+      <div class="sv" id="xOE">0 ₺</div>
+      <div class="sl">Mesai Kazancı</div>
+      <div class="sd" id="xOEd"></div>
+    </div>
+  </div>
+  <div class="row2">
+    <div class="sc">
+      <div class="si">❌</div>
+      <div class="sv" id="xAb">0 gün</div>
+      <div class="sl">Devamsızlık</div>
+      <div class="sd" id="xAbd"></div>
+    </div>
+    <div class="sc">
+      <div class="si">🏖️</div>
+      <div class="sv" id="xHo">0 gün</div>
+      <div class="sl">Tatil</div>
+      <div class="sd" id="xHod"></div>
+    </div>
+  </div>
+
+  <div class="sal">
+    <div class="lab">Toplam Tahmini Maaş</div>
+    <div><span class="amt" id="salV">0</span> <span class="cur">₺</span></div>
+    <div class="det" id="salD"></div>
+  </div>
+
+  <div class="brk">
+    <h3>📊 Maaş Dökümü</h3>
+    <div id="brkR"></div>
+  </div>
+
+  <button class="cpb" id="cpBtn">📋 Aylık Özeti Kopyala (WhatsApp)</button>
+</div>
+
+<!-- DAY MODAL -->
+<div class="ov" id="dOv">
+  <div class="mb">
+    <div class="mt" id="dT"></div>
+    <div class="ms" id="dS"></div>
+    <div class="mopts" id="dOpts"></div>
+    <div class="hr-picker" id="hrPick">
+      <div class="hr-label">⏰ Mesai Kaç Saat?</div>
+      <div class="hr-grid" id="hrGrid"></div>
+    </div>
+    <div class="mact">
+      <button class="bcl" id="dCl">Temizle</button>
+      <button class="bcs" id="dCs">Kapat</button>
+    </div>
+  </div>
+</div>
+
+<!-- SETTINGS MODAL -->
+<div class="ov" id="sOv">
+  <div class="mb">
+    <div class="mt" style="margin-bottom:16px">⚙️ Ayarlar</div>
+    <div class="fg">
+      <label>Saatlik Ücret (₺)</label>
+      <input type="number" id="iRate" placeholder="Örn: 100" min="0" step="1"/>
+      <div class="fh">Normal çalışma saatlik ücreti</div>
+    </div>
+    <div class="fg">
+      <label>Günlük Normal Çalışma Saati</label>
+      <input type="number" id="iHrs" placeholder="Örn: 8" min="1" max="24" step="0.5"/>
+      <div class="fh">Her çalışma günündeki standart saat</div>
+    </div>
+    <button class="bsv" id="sSv">Kaydet</button>
+  </div>
+</div>
+
+<div class="toast" id="tst"></div>
+
+<script>
+(function(){
+'use strict';
+
+const RK='puantaj_r4',SK='puantaj_s4';
+let rec={};
+let Y=new Date().getFullYear(),M=new Date().getMonth();
+let C={rate:85,hrs:8};
+
+function load(){
+  try{const r=localStorage.getItem(RK);if(r)rec=JSON.parse(r)}catch(e){}
+  try{const s=localStorage.getItem(SK);if(s){const p=JSON.parse(s);if(p.rate!=null)C.rate=+p.rate;if(p.hrs!=null)C.hrs=+p.hrs}}catch(e){}
+}
+function save(){try{localStorage.setItem(RK,JSON.stringify(rec));localStorage.setItem(SK,JSON.stringify(C))}catch(e){}}
+
+const MN=['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+const DW=['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
+const OT_OPTIONS=[1,2,3,4,5,6,7,8];
+
+function dk(y,m,d){return y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0')}
+function wd(y,m,d){return new Date(y,m,d).getDay()} // 0=Pazar
+function dim(y,m){return new Date(y,m+1,0).getDate()}
+function fmt(n){return Math.round(n).toLocaleString('tr-TR')}
+
+// Pazartesi başlangıç: JS getDay() 0=Sun → Mon=0 olarak çevir
+function mondayIdx(y,m,d){const w=new Date(y,m,d).getDay();return w===0?6:w-1}
+
+function parseRec(val){
+  if(!val)return null;
+  if(val.startsWith('overtime:')){return{type:'overtime',otH:parseFloat(val.split(':')[1])}}
+  return{type:val,otH:0};
+}
+
+function getMulti(y,m,d){return wd(y,m,d)===0?2:1.5}
+function getMultiLabel(y,m,d){return wd(y,m,d)===0?'x2.0':'x1.5'}
+
+/* ═══ HESAPLAMA ═══ */
+function calc(y,m){
+  const days=dim(y,m);
+  let nDays=0,oDays=0,aDays=0,hoDays=0,hwDays=0;
+  let nHrs=0,oHrs=0;
+  let nPay=0,oPay=0,hwPay=0;
+  let hasAbsent=false,hasWork=false;
+
+  for(let d=1;d<=days;d++){
+    const p=parseRec(rec[dk(y,m,d)]);
+    if(!p)continue;
+    if(p.type==='normal'){
+      nDays++;hasWork=true;
+      nHrs+=C.hrs;nPay+=C.hrs*C.rate;
+    }else if(p.type==='overtime'){
+      oDays++;hasWork=true;
+      nHrs+=C.hrs;nPay+=C.hrs*C.rate;
+      oHrs+=p.otH;oPay+=p.otH*C.rate*getMulti(y,m,d);
+    }else if(p.type==='absent'){
+      aDays++;hasAbsent=true;
+    }else if(p.type==='holiday_off'){
+      hoDays++;
+      // tatil çalışılmadı: kesinti yok, prim etkilenmez, ücret yok
+    }else if(p.type==='holiday_work'){
+      hwDays++;hasWork=true;
+      nHrs+=C.hrs;hwPay+=C.hrs*C.rate*2;
+    }
+  }
+  const bonus=(!hasAbsent&&hasWork)?2000:0;
+  const total=nPay+oPay+hwPay+bonus;
+  return{nDays,oDays,aDays,hoDays,hwDays,nHrs,oHrs,nPay,oPay,hwPay,bonus,total,hasAbsent,hasWork,days};
+}
+
+/* ═══ DOM ═══ */
+const $=id=>document.getElementById(id);
+
+/* ═══ TAKVİM (Pazartesi başlangıçlı) ═══ */
+function panel(y,m){
+  const days=dim(y,m);
+  // Pazartesi = 0, ..., Pazar = 6
+  const firstMon=mondayIdx(y,m,1);
+  const tk=dk(new Date().getFullYear(),new Date().getMonth(),new Date().getDate());
+
+  let h='<div class="dn">';
+  h+='<span>Pt</span><span>Sa</span><span>Ça</span><span>Pe</span><span>Cu</span>';
+  h+='<span class="weekend">Ct</span><span class="weekend">Pz</span></div>';
+  h+='<div class="dg">';
+
+  for(let i=0;i<firstMon;i++) h+='<div class="dc empty"></div>';
+
+  for(let d=1;d<=days;d++){
+    const k=dk(y,m,d);
+    const p=parseRec(rec[k]);
+    const w=wd(y,m,d); // 0=Sun,6=Sat
+    const isWE=(w===0||w===6);
+    let cls='dc';
+    if(k===tk) cls+=' today';
+    if(isWE && !p) cls+=' weekend-cell';
+    let dotH='',badgeH='';
+    if(p){
+      cls+=' s-'+p.type;
+      dotH='<div class="dot"></div>';
+      if(p.type==='overtime'&&p.otH) badgeH='<span class="ot-badge">+'+p.otH+'</span>';
+    }
+    h+='<div class="'+cls+'" data-y="'+y+'" data-m="'+m+'" data-d="'+d+'">'+d+badgeH+dotH+'</div>';
+  }
+  return h+'</div>';
+}
+
+let sliding=false;
+function render(){
+  const cs=$('cs');
+  let html='';
+  for(let off=-1;off<=1;off++){
+    let yy=Y,mm=M+off;
+    if(mm<0){mm=11;yy--}if(mm>11){mm=0;yy++}
+    html+='<div class="cp">'+panel(yy,mm)+'</div>';
+  }
+  cs.innerHTML=html;
+  cs.style.transition='none';
+  cs.style.transform='translateX(-100%)';
+  $('mLbl').textContent=MN[M]+' '+Y;
+  bindDays();stats();
+}
+function bindDays(){
+  $('cs').querySelectorAll('.dc:not(.empty)').forEach(el=>{
+    el.onclick=function(){openDay(+this.dataset.y,+this.dataset.m,+this.dataset.d)};
+  });
+}
+function slide(dir){
+  if(sliding)return;sliding=true;
+  const cs=$('cs');
+  cs.style.transition='transform .35s cubic-bezier(.22,1,.36,1)';
+  cs.style.transform=dir<0?'translateX(0%)':'translateX(-200%)';
+  const fn=()=>{cs.removeEventListener('transitionend',fn);
+    if(dir<0){M--;if(M<0){M=11;Y--}}else{M++;if(M>11){M=0;Y++}}
+    render();sliding=false};
+  cs.addEventListener('transitionend',fn);
+}
+$('prevM').onclick=()=>slide(-1);
+$('nextM').onclick=()=>slide(1);
+let tx=null;
+$('cw').addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});
+$('cw').addEventListener('touchend',e=>{if(tx===null)return;const d=e.changedTouches[0].clientX-tx;tx=null;if(Math.abs(d)>50){d>0?slide(-1):slide(1)}},{passive:true});
+
+/* ═══ İSTATİSTİK ═══ */
+let dv=0,aid=null;
+function stats(){
+  const c=calc(Y,M);
+  $('xWork').textContent=(c.nDays+c.oDays+c.hwDays);
+  $('xOT').textContent=c.oDays;
+
+  const pc=$('xPC');
+  if(c.hasWork&&!c.hasAbsent){$('xPrim').textContent='+2.000 ₺';pc.className='sc ctr prim-on'}
+  else if(c.hasAbsent){$('xPrim').textContent='Yandı';pc.className='sc ctr prim-off'}
+  else{$('xPrim').textContent='—';pc.className='sc ctr'}
+
+  $('xTH').textContent=(c.nHrs+c.oHrs)+' sa';
+  $('xTHd').textContent='Normal: '+c.nHrs+' sa · Mesai: '+c.oHrs+' sa';
+
+  $('xOE').textContent=fmt(c.oPay)+' ₺';
+  $('xOEd').textContent=c.oHrs+' saat ('+c.oDays+' gün)';
+
+  $('xAb').textContent=c.aDays+' gün';
+  $('xAbd').textContent=c.aDays>0?'⚠️ Prim iptal':'✅ Prim güvende';
+
+  const totalHol=c.hoDays+c.hwDays;
+  $('xHo').textContent=totalHol+' gün';
+  let holDetail=[];
+  if(c.hoDays) holDetail.push(c.hoDays+' gün izinli');
+  if(c.hwDays) holDetail.push(c.hwDays+' gün çalıştı (x2)');
+  $('xHod').textContent=holDetail.length?holDetail.join(' · '):'—';
+
+  // Döküm
+  let b='';
+  b+=brow('🟢','Normal Çalışma',c.nDays+' gün · '+c.nHrs+' sa',fmt(c.nPay)+' ₺','');
+  if(c.hwDays) b+=brow('🟣','Tatilde Çalışma (x2)',c.hwDays+' gün',fmt(c.hwPay)+' ₺','');
+  if(c.hoDays) b+=brow('🔵','Tatil İzin',c.hoDays+' gün','0 ₺ kesinti','');
+  b+=brow('🟠','Mesai Ek Ücreti',c.oDays+' gün · '+c.oHrs+' sa',fmt(c.oPay)+' ₺','');
+  b+=brow('🏆','Devamlılık Primi','',fmt(c.bonus)+' ₺',c.bonus>0?'green':'red');
+  b+='<div class="br tot"><span class="bl">💰 TOPLAM</span><span class="bv">'+fmt(c.total)+' ₺</span></div>';
+  $('brkR').innerHTML=b;
+
+  anim(Math.round(c.total));
+  $('salD').innerHTML=(c.nDays+c.oDays+c.hwDays)+' gün çalışma · '+C.rate+' ₺/saat · '+C.hrs+' sa/gün';
+}
+function brow(i,t,s,v,c){return '<div class="br"><span class="bl">'+i+' '+t+(s?' <small>('+s+')</small>':'')+'</span><span class="bv'+(c?' '+c:'')+'">'+v+'</span></div>'}
+function anim(target){
+  if(aid){cancelAnimationFrame(aid);aid=null}
+  const s=dv,d=target-s,dur=550,t0=performance.now();
+  function tick(n){const p=Math.min((n-t0)/dur,1);const e=1-Math.pow(1-p,3);const v=Math.round(s+d*e);$('salV').textContent=fmt(v);dv=v;
+    if(p<1)aid=requestAnimationFrame(tick);else{$('salV').textContent=fmt(target);dv=target;aid=null}}
+  aid=requestAnimationFrame(tick);
+}
+
+/* ═══ GÜN MODAL ═══ */
+let selD=null,selOTH=4;
+const dOv=$('dOv');
+
+function openDay(y,m,d){
+  selD={y,m,d};
+  $('dT').textContent=d+' '+MN[m]+' '+y;
+  const w=wd(y,m,d);
+  let dayInfo=DW[w];
+  if(w===0)dayInfo+=' — Pazar';else if(w===6)dayInfo+=' — Cumartesi';
+  $('dS').textContent=dayInfo;
+
+  const k=dk(y,m,d);
+  const cur=parseRec(rec[k]);
+  const curType=cur?cur.type:'';
+  selOTH=cur&&cur.type==='overtime'?cur.otH:4;
+
+  const ml=getMultiLabel(y,m,d);
+  const multi=getMulti(y,m,d);
+
+  const opts=[
+    {v:'normal',icon:'✅',title:'Normal Çalışma',
+     sub:C.hrs+' saat · '+C.rate+' ₺/sa',
+     tag:fmt(C.hrs*C.rate)+' ₺'},
+    {v:'overtime',icon:'⏰',title:'Mesai Yapıldı',
+     sub:C.hrs+'sa normal + mesai saat seç ('+ml+')',
+     tag:'aşağıdan seç'},
+    {v:'absent',icon:'❌',title:'İzinli / Gelmedi',
+     sub:'Ücret yok · Devamlılık primi yanar',
+     tag:'0 ₺'},
+    {v:'holiday_off',icon:'🏖️',title:'Tatil — Çalışmadı',
+     sub:'Kesinti yok · Prim etkilenmez',
+     tag:'0 ₺'},
+    {v:'holiday_work',icon:'💜',title:'Tatil — Çalıştı',
+     sub:C.hrs+'sa x2.0 ücret · Prim etkilenmez',
+     tag:fmt(C.hrs*C.rate*2)+' ₺'}
+  ];
+
+  let h='';
+  opts.forEach(o=>{
+    let cls='mopt';
+    if(o.v===curType)cls+=' sel-'+o.v;
+    h+='<div class="'+cls+'" data-v="'+o.v+'">'+
+      '<span class="oi">'+o.icon+'</span>'+
+      '<span class="olbl"><span class="otitle">'+o.title+'</span><span class="osub">'+o.sub+'</span></span>'+
+      '<span class="otag">'+o.tag+'</span></div>';
+  });
+  $('dOpts').innerHTML=h;
+
+  buildHrPicker(y,m,d);
+  $('hrPick').classList.toggle('show',curType==='overtime');
+
+  // Mesai seçiliyse tag güncelle
+  if(curType==='overtime'&&cur){
+    const otOpt=$('dOpts').querySelector('[data-v="overtime"]');
+    if(otOpt){
+      const tp=C.hrs*C.rate+cur.otH*C.rate*multi;
+      otOpt.querySelector('.otag').textContent=fmt(tp)+' ₺';
+      otOpt.querySelector('.osub').textContent=C.hrs+'sa + '+cur.otH+'sa mesai ('+ml+')';
+    }
+  }
+
+  $('dOpts').querySelectorAll('.mopt').forEach(el=>{
+    el.onclick=function(){
+      const v=this.dataset.v;
+      const k=dk(selD.y,selD.m,selD.d);
+      const curP=parseRec(rec[k]);
+      const curT=curP?curP.type:'';
+
+      if(curT===v&&v!=='overtime'){
+        delete rec[k];$('hrPick').classList.remove('show');
+      }else if(v==='overtime'){
+        rec[k]='overtime:'+selOTH;$('hrPick').classList.add('show');
+      }else{
+        rec[k]=v;$('hrPick').classList.remove('show');
+      }
+      save();updSel(k);render();
+    };
+  });
+  dOv.classList.add('open');
+}
+
+function buildHrPicker(y,m,d){
+  const multi=getMulti(y,m,d);
+  let h='';
+  OT_OPTIONS.forEach(hr=>{
+    const pay=hr*C.rate*multi;
+    h+='<div class="hr-chip'+(hr===selOTH?' active':'')+'" data-hr="'+hr+'">'+hr+' sa<span class="chip-sub">'+fmt(pay)+' ₺</span></div>';
+  });
+  $('hrGrid').innerHTML=h;
+  $('hrGrid').querySelectorAll('.hr-chip').forEach(el=>{
+    el.onclick=function(){
+      selOTH=+this.dataset.hr;
+      rec[dk(selD.y,selD.m,selD.d)]='overtime:'+selOTH;
+      save();
+      $('hrGrid').querySelectorAll('.hr-chip').forEach(c=>c.classList.remove('active'));
+      this.classList.add('active');
+      const tp=C.hrs*C.rate+selOTH*C.rate*getMulti(selD.y,selD.m,selD.d);
+      const otO=$('dOpts').querySelector('[data-v="overtime"]');
+      if(otO){
+        otO.querySelector('.otag').textContent=fmt(tp)+' ₺';
+        otO.querySelector('.osub').textContent=C.hrs+'sa + '+selOTH+'sa mesai ('+getMultiLabel(selD.y,selD.m,selD.d)+')';
+      }
+      render();
+    };
+  });
+}
+
+function updSel(k){
+  const cur=parseRec(rec[k]);const ct=cur?cur.type:'';
+  $('dOpts').querySelectorAll('.mopt').forEach(o=>{
+    o.className='mopt';if(o.dataset.v===ct)o.classList.add('sel-'+ct);
+  });
+  if(ct==='overtime'&&cur){
+    const o=$('dOpts').querySelector('[data-v="overtime"]');
+    if(o){
+      const tp=C.hrs*C.rate+cur.otH*C.rate*getMulti(selD.y,selD.m,selD.d);
+      o.querySelector('.otag').textContent=fmt(tp)+' ₺';
+      o.querySelector('.osub').textContent=C.hrs+'sa + '+cur.otH+'sa mesai ('+getMultiLabel(selD.y,selD.m,selD.d)+')';
+    }
+  }
+}
+
+function closeD(){dOv.classList.remove('open');selD=null}
+$('dCl').onclick=()=>{if(!selD)return;delete rec[dk(selD.y,selD.m,selD.d)];save();render();closeD();toast('Gün temizlendi')};
+$('dCs').onclick=closeD;
+dOv.addEventListener('click',e=>{if(e.target===dOv)closeD()});
+
+/* ═══ AYARLAR ═══ */
+const sOv=$('sOv');
+$('openSet').onclick=()=>{$('iRate').value=C.rate;$('iHrs').value=C.hrs;sOv.classList.add('open')};
+sOv.addEventListener('click',e=>{if(e.target===sOv)sOv.classList.remove('open')});
+$('sSv').onclick=()=>{
+  const r=parseFloat($('iRate').value),h=parseFloat($('iHrs').value);
+  if(isNaN(r)||r<0){toast('Geçerli ücret girin');return}
+  if(isNaN(h)||h<1||h>24){toast('Saat 1-24 arası olmalı');return}
+  C.rate=r;C.hrs=h;save();sOv.classList.remove('open');render();toast('Ayarlar kaydedildi ✓');
+};
+
+/* ═══ KOPYALA ═══ */
+$('cpBtn').onclick=()=>{
+  const c=calc(Y,M);
+  let t='📋 *'+MN[M]+' '+Y+' Puantaj Raporu*\n';
+  t+='━━━━━━━━━━━━━━━━━━━━━\n\n';
+
+  for(let d=1;d<=c.days;d++){
+    const k=dk(Y,M,d),p=parseRec(rec[k]),dn=DW[wd(Y,M,d)].slice(0,3);
+    if(!p){t+='⬜ '+d+' '+dn+' → —\n';continue}
+    if(p.type==='normal'){
+      t+='✅ '+d+' '+dn+' → Normal ('+C.hrs+'sa) = '+fmt(C.hrs*C.rate)+' ₺\n';
+    }else if(p.type==='overtime'){
+      const ml=getMultiLabel(Y,M,d);
+      const pay=C.hrs*C.rate+p.otH*C.rate*getMulti(Y,M,d);
+      t+='⏰ '+d+' '+dn+' → '+C.hrs+'sa + '+p.otH+'sa mesai '+ml+' = '+fmt(pay)+' ₺\n';
+    }else if(p.type==='absent'){
+      t+='❌ '+d+' '+dn+' → İzinli/Gelmedi\n';
+    }else if(p.type==='holiday_off'){
+      t+='🏖️ '+d+' '+dn+' → Tatil (çalışılmadı)\n';
+    }else if(p.type==='holiday_work'){
+      t+='💜 '+d+' '+dn+' → Tatil çalıştı ('+C.hrs+'sa x2.0) = '+fmt(C.hrs*C.rate*2)+' ₺\n';
+    }
+  }
+
+  t+='\n━━━━━━━━━━━━━━━━━━━━━\n';
+  t+='📊 *ÖZET*\n\n';
+  t+='Çalışılan: '+(c.nDays+c.oDays+c.hwDays)+' gün (Normal: '+c.nDays+', Mesai: '+c.oDays+', Tatil çalışma: '+c.hwDays+')\n';
+  t+='Tatil izin: '+c.hoDays+' gün\n';
+  t+='Devamsızlık: '+c.aDays+' gün\n\n';
+  t+='Toplam Saat: '+(c.nHrs+c.oHrs)+' sa (Normal: '+c.nHrs+', Mesai: '+c.oHrs+')\n\n';
+  t+='Normal Ücret: '+fmt(c.nPay)+' ₺\n';
+  t+='Tatil Çalışma (x2): '+fmt(c.hwPay)+' ₺\n';
+  t+='Mesai Ücreti: '+fmt(c.oPay)+' ₺\n';
+  t+='Devamlılık Primi: '+(c.bonus>0?'✅ '+fmt(c.bonus)+' ₺':'❌ İptal')+'\n\n';
+  t+='💰 *TOPLAM MAAŞ: '+fmt(c.total)+' ₺*';
+
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(t).then(()=>{
+      $('cpBtn').textContent='✅ Kopyalandı!';$('cpBtn').classList.add('ok');
+      setTimeout(()=>{$('cpBtn').textContent='📋 Aylık Özeti Kopyala (WhatsApp)';$('cpBtn').classList.remove('ok')},2e3);
+      toast('Panoya kopyalandı!');
+    }).catch(()=>fb(t));
+  }else fb(t);
+};
+function fb(t){const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('Kopyalandı!')}catch(e){toast('Başarısız')}document.body.removeChild(a)}
+
+/* TOAST */
+let tt=null;
+function toast(m){const e=$('tst');e.textContent=m;e.classList.add('show');if(tt)clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('show'),2200)}
+
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeD();sOv.classList.remove('open')}});
+
+load();render();
+})();
+</script>
+</body>
+</html>
